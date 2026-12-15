@@ -2,7 +2,17 @@
 
 [Original Python Orders project](https://github.com/lnbits/orders/tree/694ff60555befc0fc413080d57ffce7bd9b00d73) · [Release blockers](BLOCKERS.md)
 
-**Local development preview only.** Requires [LNbits dev e3a66e8](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). The numeric 1.7.1 manifest field reflects the dev tree. Released 1.7.1 lacks transaction support. The Python clients still require updates. Delivery to custom recipients and verification of external TPoS checkouts remain blocked.
+**Unreleased development preview.** Requires [LNbits dev e3a66e8](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). The numeric 1.7.1 manifest field reflects the dev tree. Released 1.7.1 lacks the storage transactions Orderdesk uses.
+
+## Missing features
+
+- **Customer and custom merchant notifications.** Confirmation and shipping messages to customer email or Nostr addresses remain unsent. Custom merchant email lists, Telegram chats and Nostr recipients also remain unsent. The host can queue new-order alerts only through the owner's saved account channels.
+- **Automatic TPoS and Webshop integration.** TPoS checks for the old `orders` extension ID. Both clients use the old API paths. In [integration tests](dev/integration.py), adapting the caller URL to `/api/v1/ext/orderdesk/orders` let their authenticated payloads create orders. The clients still need updates, including tracking links to `/ext/orderdesk/<id>`.
+- **TPoS on-chain settlement and missed payments.** A public TPoS receipt cannot prove wallet ownership. On-chain checkouts remain unverified. For Lightning sales, grant a wallet watch before accepting orders. Orderdesk verifies matched incoming events and leaves missed events unverified.
+
+See [the test evidence and required changes](BLOCKERS.md).
+
+## Features
 
 Manage orders in LNbits, search the merchant’s records, update shipping, download the current page as CSV, and print itemized receipts or tracking QR labels. A public tracking link discloses the store details, date, product names, quantities, total, weight and status. Treat it as a bearer link. Customer contacts, notes, checking IDs and payment hashes stay out of public responses.
 
@@ -55,6 +65,6 @@ Set `ORDERDESK_PORT` to an available loopback port if 18250 is busy. The suite i
 
 ## Release hold and credits
 
-Publishing is disabled until the blockers are resolved, parity is reviewed, all checks pass and main CI is green. Then enable the gated release job, verify main again, and tag exactly that commit as `v0.1.0`. The tag workflow verifies the installable ZIP and passes the same artifact with SHA256SUMS to the release job. Verify public downloads and compatibility before any registry update.
+The release job is disabled. After resolving the missing features and verifying parity, enable the release job, run main CI and tag the exact passing commit as `v0.1.0`. The tag workflow verifies the installable ZIP and passes the same artifact with SHA256SUMS to the release job. Verify public downloads and compatibility before any registry update.
 
 Original Orders templates, icon and interface by Alan Bits and the LNbits community. The upstream manifest says MIT, while its LICENSE contains the Don't Be A Dick Public License 1.1. That file is preserved verbatim. See THIRD_PARTY_LICENSE for the bridge.
