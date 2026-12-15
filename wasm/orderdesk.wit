@@ -17,6 +17,10 @@ interface host {
     sort-by: string, descending: bool, limit: u32, offset: u32, tx-id: option<string>
   }
   record storage-paginated-response { rows-json: string, total: u64 }
+  record user-wallet { id: string, name: string, currency: option<string>, wallet-type: string, onchain-network: option<string>, receiving-ready: bool }
+  record wallets-request { wallet-type: option<string> }
+  record wallets-response { wallets: list<user-wallet> }
+  list-user-wallets: func(request: wallets-request) -> wallets-response;
   record now-response { timestamp: u64 }
   storage-get: func(request: storage-get-request) -> storage-get-response;
   storage-set: func(request: storage-set-request) -> storage-set-response;
@@ -46,6 +50,7 @@ world orderdesk {
   import utils-lightning;
   import utils-currencies;
   export currencies: func(input: string) -> string;
+  export wallets: func(input: string) -> string;
   export settings: func(input: string) -> string;
   export save-settings: func(input: string) -> string;
   export list-orders: func(input: string) -> string;

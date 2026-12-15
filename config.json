@@ -78,6 +78,11 @@
         "name": "record-payment",
         "visibility": "event",
         "sync": true
+      },
+      {
+        "name": "wallets",
+        "visibility": "authenticated",
+        "sync": true
       }
     ]
   },
@@ -204,6 +209,14 @@
       "path_params": {
         "payment_hash": "payment_hash"
       }
+    },
+    {
+      "method": "GET",
+      "path": "/wallets",
+      "export": "wallets",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {}
     }
   ],
   "permissions": [
@@ -230,6 +243,10 @@
     {
       "id": "notifications.send_user_notification",
       "description": "Queue opt-in new order alerts using the owner\u2019s LNbits preferences."
+    },
+    {
+      "id": "wallet.list",
+      "description": "Select a merchant wallet for incoming payment verification."
     }
   ],
   "tags": [
