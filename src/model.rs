@@ -197,7 +197,14 @@ impl Sale {
             return Err("Order too large.");
         }
         let mut sale: Self = serde_json::from_value(data).map_err(|_| "Invalid order.")?;
-        if !is_hash(&sale.payment_hash)
+        let external_checkout = sale.source == "tpos"
+            && sale.payment_hash == sale.checking_id
+            && sale.payment_hash.len() == 32
+            && sale
+                .payment_hash
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase());
+        if !external_checkout && !is_hash(&sale.payment_hash)
             || sale.checking_id.trim().is_empty()
             || sale.checking_id.len() > 256
             || !matches!(sale.source.as_str(), "webshop" | "tpos")
@@ -361,6 +368,7 @@ pub fn key<'a>(v: &'a Value, name: &str) -> Result<&'a str> {
 }
 pub fn normalize_date(date: &str) -> Result<String> {
     DateTime::parse_from_rfc3339(date)
+        .or_else(|_| DateTime::parse_from_rfc3339(&format!("{date}Z")))
         .map(|d| {
             d.with_timezone(&Utc)
                 .to_rfc3339_opts(SecondsFormat::Micros, true)

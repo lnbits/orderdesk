@@ -1,0 +1,29 @@
+body {
+  background: transparent !important;
+}
+#orderdesk {
+  padding: 24px;
+}
+.lnbits__dialog-card {
+  overflow-wrap: anywhere;
+}
+.body--light #orderdesk .q-card {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+@media (max-width: 599px) {
+  #orderdesk {
+    padding: 24px 16px;
+  }
+}
+.text-caption {
+  overflow-wrap: anywhere;
+}
+/* Quasar's container breakpoint excludes the parent navigation drawer. */
+@media (min-width: 1170px) {
+  .dashboard > .col-md-8 {
+    width: 58.3333%;
+  }
+  .dashboard > .col-md-4 {
+    width: 41.6667%;
+  }
+}
