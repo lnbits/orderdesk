@@ -1,0 +1,240 @@
+{
+  "id": "orderdesk",
+  "name": "Orderdesk",
+  "short_description": "Track shop orders, verify receipts, manage shipping and print labels.",
+  "tile": "/ext-assets/orderdesk/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "extension_type": "wasm",
+  "contributors": [
+    {
+      "name": "LNbits community",
+      "uri": "https://t.me/lnbits",
+      "role": "Emotional support"
+    }
+  ],
+  "license": "DBAD-1.1",
+  "wasm": {
+    "module": "wasm/orderdesk.wasm",
+    "wit": "wasm/orderdesk.wit",
+    "world": "orderdesk",
+    "exports": [
+      {
+        "name": "currencies",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "settings",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "save-settings",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "list-orders",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "create-order",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "read-order",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "update-order",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-order",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "shipping",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "tracking",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "paid",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "record-payment",
+        "visibility": "event",
+        "sync": true
+      }
+    ]
+  },
+  "events": {
+    "onInvoicePaid": "record-payment"
+  },
+  "ui_routes": [
+    {
+      "path": "/orderdesk",
+      "auth": "user",
+      "entrypoint": "ui/index.html",
+      "path_params": {}
+    },
+    {
+      "path": "/orderdesk/{order_id}",
+      "auth": "public",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "order_id": "order_id"
+      }
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/currencies",
+      "export": "currencies",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {}
+    },
+    {
+      "method": "GET",
+      "path": "/settings",
+      "export": "settings",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {}
+    },
+    {
+      "method": "PUT",
+      "path": "/settings",
+      "export": "save-settings",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {}
+    },
+    {
+      "method": "GET",
+      "path": "/orders/paginated",
+      "export": "list-orders",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {}
+    },
+    {
+      "method": "POST",
+      "path": "/orders",
+      "export": "create-order",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {}
+    },
+    {
+      "method": "GET",
+      "path": "/orders/{order_id}",
+      "export": "read-order",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "order_id": "order_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/orders/{order_id}",
+      "export": "update-order",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "order_id": "order_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/orders/{order_id}",
+      "export": "delete-order",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "order_id": "order_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/orders/{order_id}/shipping",
+      "export": "shipping",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "order_id": "order_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/orders/{order_id}/public",
+      "export": "tracking",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "order_id": "order_id"
+      },
+      "ownerContext": {
+        "table": "orders",
+        "idParam": "order_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/orders/payment/{payment_hash}/paid",
+      "export": "paid",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "payment_hash": "payment_hash"
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read this merchant\u2019s orders, receipts and settings."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Manage merchant records and settlement evidence."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Bind one verified receipt to one order atomically."
+    },
+    {
+      "id": "utils.basic",
+      "description": "Generate private tracking IDs and convert order totals to fiat."
+    },
+    {
+      "id": "wallet.payments.watch",
+      "description": "Verify incoming TPoS and Webshop settlements on explicitly granted wallets."
+    },
+    {
+      "id": "notifications.send_user_notification",
+      "description": "Queue opt-in new order alerts using the owner\u2019s LNbits preferences."
+    }
+  ],
+  "tags": [
+    "commerce",
+    "orders"
+  ],
+  "warning": "Local preview. Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks transactions. Caller integration and custom recipient delivery remain blocked."
+}
