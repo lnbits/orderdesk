@@ -3,7 +3,7 @@ import {readFileSync, writeFileSync} from 'node:fs'
 
 const read = path => readFileSync(path, 'utf8')
 let source = ''
-for (const name of ['admin', 'public']) {
+for (const name of ['admin', 'public', 'receipt', 'label']) {
   const {code} = compile(read('dev/templates/' + name + '.html'), {
     mode: 'function',
     prefixIdentifiers: true,

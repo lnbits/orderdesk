@@ -2,7 +2,7 @@
 
 [Original Python Orders project](https://github.com/lnbits/orders/tree/694ff60555befc0fc413080d57ffce7bd9b00d73) · [Release blockers](BLOCKERS.md)
 
-**Unreleased development preview.** Requires [LNbits dev e3a66e8](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). The numeric 1.7.1 manifest field reflects the dev tree. Released 1.7.1 lacks the storage transactions Orderdesk uses.
+**Unreleased development preview.** Requires [LNbits dev a77b1dc](https://github.com/lnbits/lnbits/tree/a77b1dcedbff4c97b641d0af1b3d13457e35d28a). The numeric 1.7.1 manifest field reflects the dev tree. Released 1.7.1 lacks the storage transactions Orderdesk uses.
 
 ## Missing features
 
@@ -18,14 +18,14 @@ Manage orders in LNbits, search the merchant’s records, update shipping, downl
 
 <img src="docs/orders.png" alt="Orderdesk merchant table in light mode" width="72%"> <img src="docs/tracking.png" alt="Public tracking on a phone in dark mode, with the link ID masked" width="22%">
 
-Playwright captured the same synthetic order on both interfaces at 1440 × 960 and 390 × 844 in light and dark themes. The host frame positions dialogs below the navigation bar. The extra watch control, private fields, print action and caller warning account for the remaining visible differences.
+Playwright captured the same synthetic order on both interfaces at 1440 × 960 and 390 × 844 in light and dark themes. The host frame places dialogs below the navigation bar and pushes the footer below the first screen. Orderdesk adds a wallet watch control, print action and caller warning. Public tracking uses a local date format and hides private fields.
 
 ## Use
 
 1. Build on a disposable pinned LNbits dev instance using FakeWallet. Install the generated ZIP via the development extension manager fixture below. This is a fresh database. There is no import from Python.
 2. Enable Orderdesk. In **Settings** choose business details and an optional fiat denomination. The business name and return address are public. Under **Verify payments** grant the specific Lightning wallet a payment watch before accepting sales.
 3. POST authenticated Python-compatible TPoS or Webshop order payloads to `/api/v1/ext/orderdesk/orders`. The ID is returned directly. Matching uses the merchant's granted incoming event, exact positive msat amount, payment hash, checking ID, source and terminal reference. A caller's paid assertion alone cannot settle an order. Missed events stay unverified. LNbits refresh reports absolute msat, so a hash-only lookup cannot prove incoming direction.
-4. Use **Orders** to toggle shipping, open the public link or print an addressed shipping label. The public page prints a tracking-only label and an itemized receipt. Native print previews use the parent’s text, table and QR features. The original HTML label layout and physical printer output are unverified.
+4. Use **Orders** to toggle shipping, open the public link or print an addressed shipping label. The public page prints a tracking-only label and an itemized receipt. Orderdesk formats each receipt or label as self-contained HTML and embeds a PNG tracking QR on labels. LNbits sanitizes the document and asks for confirmation. Browser tests decode the printed tracking QR. Physical printer output is unverified.
 5. Owner alerts are opt-in and use the selected LNbits account channels. A queued status is no delivery guarantee. Interrupted sends retain a reservation to prevent automatic duplicate alerts. Recipient-specific settings and customer messages can be saved but remain unsent.
 
 ## Scope of permissions

@@ -19,22 +19,41 @@ const error = e =>
     message: e.message || 'Request failed.'
   })
 const success = message => Quasar.Notify.create({type: 'positive', message})
-const label = order =>
-  request({
-    action: 'ui.print_document',
-    title: 'Shipping label',
-    lines: [
-      order.address && 'Ship to',
-      order.address,
-      order.business_name && 'From',
-      order.business_name,
-      order.business_address,
-      'Order ID ' + order.id,
-      order.weight,
-      'Shipping date ' + formatDate(order.created_at)
-    ].filter(Boolean),
-    labels: [{title: 'Scan for order', qr: tracking(order.id)}]
-  })
+async function qrPng(value) {
+  const root = document.createElement('div')
+  try {
+    Vue.render(
+      Vue.h(QrcodeVue.QrcodeCanvas, {value, size: 640, margin: 4, level: 'Q'}),
+      root
+    )
+    await Vue.nextTick()
+    return root.querySelector('canvas').toDataURL('image/png')
+  } finally {
+    Vue.render(null, root)
+  }
+}
+
+// Vue interpolation creates text nodes for every value supplied by an order.
+function printOrderDocument(render, order, qr) {
+  const root = document.createElement('div')
+  try {
+    const setup = () => ({
+      order,
+      qr,
+      formatDate,
+      formatBalance,
+      formatFiatAmount
+    })
+    Vue.render(Vue.h({render, setup}), root)
+    return request({action: 'ui.print_document', html: root.innerHTML})
+  } finally {
+    Vue.render(null, root)
+  }
+}
+
+async function label(order) {
+  return printOrderDocument(labelView, order, await qrPng(tracking(order.id)))
+}
 const admin = {
   render: adminView,
   data: function () {
@@ -255,23 +274,7 @@ function publicPage(context) {
         return label(this.publicPageData)
       },
       printOrder() {
-        const o = this.publicPageData
-        return request({
-          action: 'ui.print_document',
-          title: 'Order',
-          lines: [
-            o.business_name,
-            o.business_address,
-            'Order ' + o.id,
-            formatDate(o.created_at),
-            formatBalance(o.amount_msat),
-            formatFiatAmount(o.fiat_amount, o.fiat_currency),
-            o.paid ? 'Paid' : 'Unpaid',
-            o.shipped ? 'Shipped' : 'Not shipped'
-          ].filter(Boolean),
-          columns: ['Item', 'Qty'],
-          rows: o.items.map(i => [i.name, String(i.quantity)])
-        })
+        return printOrderDocument(receiptView, this.publicPageData)
       }
     },
     async created() {

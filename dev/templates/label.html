@@ -1,0 +1,37 @@
+<div style="padding: 16px; font-family: Arial, sans-serif; color: #111; overflow-wrap: anywhere; break-inside: avoid">
+  <div style="border: 2px solid #000; padding: 12px">
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+      <tbody>
+        <tr v-if="order.address" style="border-bottom: 2px solid #000">
+          <th style="width: 82px; text-align: left; vertical-align: top; font-size: 11px; padding: 8px 4px">
+            <span style="display: inline-block; padding: 4px 10px; border: 1px solid #000">SHIP TO</span>
+          </th>
+          <td style="padding: 12px 4px; white-space: pre-line; font-weight: 600">{{ order.address }}</td>
+        </tr>
+        <tr v-if="order.business_name || order.business_address" style="border-bottom: 2px solid #000">
+          <th style="width: 82px; text-align: left; vertical-align: top; font-size: 11px; padding: 12px 4px">FROM</th>
+          <td style="padding: 12px 4px">
+            <strong>{{ order.business_name }}</strong>
+            <div style="white-space: pre-line; margin-top: 4px">{{ order.business_address }}</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="padding: 12px 4px; font-size: 12px; font-weight: 600">
+      <div style="display: inline-block; width: 50%; vertical-align: top">
+        <div style="font-size: 10px; margin-bottom: 4px">ORDER ID</div>
+        {{ order.id }}
+      </div>
+      <div v-if="order.weight" style="display: inline-block; vertical-align: top">
+        <div style="font-size: 10px; margin-bottom: 4px">WEIGHT</div>
+        {{ order.weight }}
+      </div>
+      <div style="font-size: 10px; margin: 12px 0 4px">SHIPPING DATE</div>
+      {{ formatDate(order.created_at) }}
+    </div>
+    <div style="border-top: 2px solid #000; padding: 12px 4px; text-align: center; font-size: 10px">
+      <img :src="qr" alt="Order QR" width="160" height="160" style="display: block; margin: 0 auto 8px" />
+      SCAN FOR ORDER
+    </div>
+  </div>
+</div>

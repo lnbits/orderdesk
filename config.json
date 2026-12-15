@@ -253,5 +253,5 @@
     "commerce",
     "orders"
   ],
-  "warning": "Local preview. Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks transactions. Caller integration and custom recipient delivery remain blocked."
+  "warning": "Unreleased preview. Requires LNbits dev a77b1dcedbff4c97b641d0af1b3d13457e35d28a. Released 1.7.1 lacks transactions. Caller integration and custom recipient delivery remain blocked."
 }

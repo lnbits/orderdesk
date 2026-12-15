@@ -859,6 +859,146 @@ return function render(_ctx, _cache) {
         ]))
 }
 })()
+const receiptView = (()=>{
+const { toDisplayString: _toDisplayString, createElementVNode: _createElementVNode, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, renderList: _renderList, Fragment: _Fragment } = Vue
+
+const _hoisted_1 = { style: {"padding":"16px","font-family":"Arial, sans-serif","color":"#111","font-size":"14px","overflow-wrap":"anywhere"} }
+const _hoisted_2 = { style: {"text-align":"center","margin-bottom":"12px"} }
+const _hoisted_3 = { style: {"font-size":"18px","margin":"0 0 4px"} }
+const _hoisted_4 = {
+  key: 0,
+  style: {"font-size":"9px","color":"#555","margin-bottom":"4px"}
+}
+const _hoisted_5 = { style: {"font-size":"10px","white-space":"pre-line"} }
+const _hoisted_6 = { style: {"margin-bottom":"12px","line-height":"1.45","break-inside":"avoid"} }
+const _hoisted_7 = { key: 0 }
+const _hoisted_8 = {
+  key: 0,
+  style: {"width":"100%","border-collapse":"collapse","font-size":"12px"}
+}
+const _hoisted_9 = { style: {"break-inside":"avoid"} }
+const _hoisted_10 = { style: {"padding":"6px 0","border-bottom":"1px solid #ddd"} }
+const _hoisted_11 = { style: {"text-align":"right","padding":"6px 0","border-bottom":"1px solid #ddd"} }
+
+return function render(_ctx, _cache) {
+  return (_openBlock(), _createElementBlock("div", _hoisted_1, [
+    _createElementVNode("div", _hoisted_2, [
+      _createElementVNode("h1", _hoisted_3, _toDisplayString(_ctx.order.business_name || 'Order'), 1 /* TEXT */),
+      (_ctx.order.business_address)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_4, "RETURN ADDRESS"))
+        : _createCommentVNode("v-if", true),
+      _createElementVNode("div", _hoisted_5, _toDisplayString(_ctx.order.business_address), 1 /* TEXT */)
+    ]),
+    _createElementVNode("div", _hoisted_6, [
+      _cache[0] || (_cache[0] = _createElementVNode("div", { style: {"font-size":"12px","color":"#555"} }, "ORDER", -1 /* CACHED */)),
+      _createElementVNode("div", null, _toDisplayString(_ctx.order.id), 1 /* TEXT */),
+      _createElementVNode("div", null, "Amount: " + _toDisplayString(_ctx.formatBalance(_ctx.order.amount_msat)), 1 /* TEXT */),
+      (_ctx.order.fiat_amount != null && _ctx.order.fiat_currency)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_7, "Fiat amount: " + _toDisplayString(_ctx.formatFiatAmount(_ctx.order.fiat_amount, _ctx.order.fiat_currency)), 1 /* TEXT */))
+        : _createCommentVNode("v-if", true),
+      _createElementVNode("div", null, _toDisplayString(_ctx.formatDate(_ctx.order.created_at)), 1 /* TEXT */),
+      _createElementVNode("div", null, _toDisplayString(_ctx.order.paid ? 'Paid' : 'Unpaid') + " · " + _toDisplayString(_ctx.order.shipped ? 'Shipped' : 'Not shipped'), 1 /* TEXT */)
+    ]),
+    (_ctx.order.items.length)
+      ? (_openBlock(), _createElementBlock("table", _hoisted_8, [
+          _cache[1] || (_cache[1] = _createElementVNode("caption", { style: {"text-align":"left","color":"#555"} }, "ITEMS", -1 /* CACHED */)),
+          _cache[2] || (_cache[2] = _createElementVNode("thead", null, [
+            _createElementVNode("tr", null, [
+              _createElementVNode("th", { style: {"text-align":"left","padding":"6px 0","border-bottom":"1px solid #ddd"} }, "Item"),
+              _createElementVNode("th", { style: {"width":"60px","text-align":"right","padding":"6px 0","border-bottom":"1px solid #ddd"} }, "Qty")
+            ])
+          ], -1 /* CACHED */)),
+          _createElementVNode("tbody", null, [
+            (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.order.items, (item) => {
+              return (_openBlock(), _createElementBlock("tr", _hoisted_9, [
+                _createElementVNode("td", _hoisted_10, _toDisplayString(item.name), 1 /* TEXT */),
+                _createElementVNode("td", _hoisted_11, _toDisplayString(item.quantity), 1 /* TEXT */)
+              ]))
+            }), 256 /* UNKEYED_FRAGMENT */))
+          ])
+        ]))
+      : _createCommentVNode("v-if", true)
+  ]))
+}
+})()
+const labelView = (()=>{
+const { createElementVNode: _createElementVNode, toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode } = Vue
+
+const _hoisted_1 = { style: {"padding":"16px","font-family":"Arial, sans-serif","color":"#111","overflow-wrap":"anywhere","break-inside":"avoid"} }
+const _hoisted_2 = { style: {"border":"2px solid #000","padding":"12px"} }
+const _hoisted_3 = { style: {"width":"100%","border-collapse":"collapse","font-size":"13px"} }
+const _hoisted_4 = {
+  key: 0,
+  style: {"border-bottom":"2px solid #000"}
+}
+const _hoisted_5 = { style: {"padding":"12px 4px","white-space":"pre-line","font-weight":"600"} }
+const _hoisted_6 = {
+  key: 1,
+  style: {"border-bottom":"2px solid #000"}
+}
+const _hoisted_7 = { style: {"padding":"12px 4px"} }
+const _hoisted_8 = { style: {"white-space":"pre-line","margin-top":"4px"} }
+const _hoisted_9 = { style: {"padding":"12px 4px","font-size":"12px","font-weight":"600"} }
+const _hoisted_10 = { style: {"display":"inline-block","width":"50%","vertical-align":"top"} }
+const _hoisted_11 = {
+  key: 0,
+  style: {"display":"inline-block","vertical-align":"top"}
+}
+const _hoisted_12 = { style: {"border-top":"2px solid #000","padding":"12px 4px","text-align":"center","font-size":"10px"} }
+const _hoisted_13 = ["src"]
+
+return function render(_ctx, _cache) {
+  return (_openBlock(), _createElementBlock("div", _hoisted_1, [
+    _createElementVNode("div", _hoisted_2, [
+      _createElementVNode("table", _hoisted_3, [
+        _createElementVNode("tbody", null, [
+          (_ctx.order.address)
+            ? (_openBlock(), _createElementBlock("tr", _hoisted_4, [
+                _cache[0] || (_cache[0] = _createElementVNode("th", { style: {"width":"82px","text-align":"left","vertical-align":"top","font-size":"11px","padding":"8px 4px"} }, [
+                  _createElementVNode("span", { style: {"display":"inline-block","padding":"4px 10px","border":"1px solid #000"} }, "SHIP TO")
+                ], -1 /* CACHED */)),
+                _createElementVNode("td", _hoisted_5, _toDisplayString(_ctx.order.address), 1 /* TEXT */)
+              ]))
+            : _createCommentVNode("v-if", true),
+          (_ctx.order.business_name || _ctx.order.business_address)
+            ? (_openBlock(), _createElementBlock("tr", _hoisted_6, [
+                _cache[1] || (_cache[1] = _createElementVNode("th", { style: {"width":"82px","text-align":"left","vertical-align":"top","font-size":"11px","padding":"12px 4px"} }, "FROM", -1 /* CACHED */)),
+                _createElementVNode("td", _hoisted_7, [
+                  _createElementVNode("strong", null, _toDisplayString(_ctx.order.business_name), 1 /* TEXT */),
+                  _createElementVNode("div", _hoisted_8, _toDisplayString(_ctx.order.business_address), 1 /* TEXT */)
+                ])
+              ]))
+            : _createCommentVNode("v-if", true)
+        ])
+      ]),
+      _createElementVNode("div", _hoisted_9, [
+        _createElementVNode("div", _hoisted_10, [
+          _cache[2] || (_cache[2] = _createElementVNode("div", { style: {"font-size":"10px","margin-bottom":"4px"} }, "ORDER ID", -1 /* CACHED */)),
+          _createTextVNode(" " + _toDisplayString(_ctx.order.id), 1 /* TEXT */)
+        ]),
+        (_ctx.order.weight)
+          ? (_openBlock(), _createElementBlock("div", _hoisted_11, [
+              _cache[3] || (_cache[3] = _createElementVNode("div", { style: {"font-size":"10px","margin-bottom":"4px"} }, "WEIGHT", -1 /* CACHED */)),
+              _createTextVNode(" " + _toDisplayString(_ctx.order.weight), 1 /* TEXT */)
+            ]))
+          : _createCommentVNode("v-if", true),
+        _cache[4] || (_cache[4] = _createElementVNode("div", { style: {"font-size":"10px","margin":"12px 0 4px"} }, "SHIPPING DATE", -1 /* CACHED */)),
+        _createTextVNode(" " + _toDisplayString(_ctx.formatDate(_ctx.order.created_at)), 1 /* TEXT */)
+      ]),
+      _createElementVNode("div", _hoisted_12, [
+        _createElementVNode("img", {
+          src: _ctx.qr,
+          alt: "Order QR",
+          width: "160",
+          height: "160",
+          style: {"display":"block","margin":"0 auto 8px"}
+        }, null, 8 /* PROPS */, _hoisted_13),
+        _cache[5] || (_cache[5] = _createTextVNode(" SCAN FOR ORDER ", -1 /* CACHED */))
+      ])
+    ])
+  ]))
+}
+})()
 // Adapted from the Python Orders interface © 2024 Alan Bits.
 const {request, call, followTheme} = window.orderdeskBridge
 const base = new URL(location.href).origin
@@ -880,22 +1020,41 @@ const error = e =>
     message: e.message || 'Request failed.'
   })
 const success = message => Quasar.Notify.create({type: 'positive', message})
-const label = order =>
-  request({
-    action: 'ui.print_document',
-    title: 'Shipping label',
-    lines: [
-      order.address && 'Ship to',
-      order.address,
-      order.business_name && 'From',
-      order.business_name,
-      order.business_address,
-      'Order ID ' + order.id,
-      order.weight,
-      'Shipping date ' + formatDate(order.created_at)
-    ].filter(Boolean),
-    labels: [{title: 'Scan for order', qr: tracking(order.id)}]
-  })
+async function qrPng(value) {
+  const root = document.createElement('div')
+  try {
+    Vue.render(
+      Vue.h(QrcodeVue.QrcodeCanvas, {value, size: 640, margin: 4, level: 'Q'}),
+      root
+    )
+    await Vue.nextTick()
+    return root.querySelector('canvas').toDataURL('image/png')
+  } finally {
+    Vue.render(null, root)
+  }
+}
+
+// Vue interpolation creates text nodes for every value supplied by an order.
+function printOrderDocument(render, order, qr) {
+  const root = document.createElement('div')
+  try {
+    const setup = () => ({
+      order,
+      qr,
+      formatDate,
+      formatBalance,
+      formatFiatAmount
+    })
+    Vue.render(Vue.h({render, setup}), root)
+    return request({action: 'ui.print_document', html: root.innerHTML})
+  } finally {
+    Vue.render(null, root)
+  }
+}
+
+async function label(order) {
+  return printOrderDocument(labelView, order, await qrPng(tracking(order.id)))
+}
 const admin = {
   render: adminView,
   data: function () {
@@ -1116,23 +1275,7 @@ function publicPage(context) {
         return label(this.publicPageData)
       },
       printOrder() {
-        const o = this.publicPageData
-        return request({
-          action: 'ui.print_document',
-          title: 'Order',
-          lines: [
-            o.business_name,
-            o.business_address,
-            'Order ' + o.id,
-            formatDate(o.created_at),
-            formatBalance(o.amount_msat),
-            formatFiatAmount(o.fiat_amount, o.fiat_currency),
-            o.paid ? 'Paid' : 'Unpaid',
-            o.shipped ? 'Shipped' : 'Not shipped'
-          ].filter(Boolean),
-          columns: ['Item', 'Qty'],
-          rows: o.items.map(i => [i.name, String(i.quantity)])
-        })
+        return printOrderDocument(receiptView, this.publicPageData)
       }
     },
     async created() {

@@ -134,7 +134,7 @@ try {
               await file.delete()
               step = 'owner label'
               await button('Print shipping label').click()
-              await page.getByText('Print QR labels (1)?').waitFor()
+              await page.getByText('Print document?').waitFor()
               await button('Cancel', page).click()
             }
           }
@@ -153,37 +153,34 @@ try {
           if (!legacy && width === 1440 && !dark) {
             step = 'invoice'
             await button('Print Order').click()
-            await page.getByText('Print invoice?').waitFor()
+            await page.getByText('Print document?').waitFor()
             await button('OK', page).click()
             const invoice = page.frameLocator(
-              'iframe[title="Invoice print preview"]'
+              'iframe[title="Extension print preview"]'
             )
             assert.ok(
               (await invoice.locator('table').innerText()).includes(
                 'Roasted beans'
               )
             )
+            await page
+              .locator('iframe[title="Extension print preview"]')
+              .waitFor({state: 'detached'})
             step = 'tracking QR'
             await button('Print Label').click()
-            await page.getByText('Print QR labels (1)?').waitFor()
+            await page.getByText('Print document?').waitFor()
             await button('OK', page).click()
             const preview = page.frameLocator(
-              'iframe[title="QR label print preview"]'
+              'iframe[title="Extension print preview"]'
             )
-            const svg = await preview
-              .locator('svg')
-              .evaluate(node => new XMLSerializer().serializeToString(node))
-            const proof = await context.newPage()
-            const source =
-              'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
-            await proof.setContent(
-              '<img width="720" height="720" src="' + source + '">'
-            )
+            const source = await preview.locator('img').getAttribute('src')
+            const png = 'data:image/png;base64,'
+            assert.ok(source.startsWith(png))
             assert.ok(
-              (await decode(await proof.locator('img').screenshot())) ===
-                expected
+              (await decode(
+                Buffer.from(source.slice(png.length), 'base64')
+              )) === expected
             )
-            await proof.close()
           }
           if (!legacy) assert.deepEqual(errors, [])
           else if (errors.length)
