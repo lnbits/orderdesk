@@ -1,5 +1,15 @@
 package lnbits:extension;
 
+interface messaging {
+    record email { to: list<string>, subject: string, message: string }
+    record nostr-dm { npub: string, message: string }
+    record telegram-message { chat-id: string, message: string }
+    record send-response { success: bool, error: option<string> }
+    send-email: func(request: email) -> send-response;
+    send-nostr-dm: func(request: nostr-dm) -> send-response;
+    send-telegram-message: func(request: telegram-message) -> send-response;
+}
+
 interface host {
   record transaction { tx-id: string }
   record outcome { ok: bool }
@@ -47,6 +57,7 @@ interface utils-lightning {
 }
 world orderdesk {
   import host;
+  import messaging;
   import utils-lightning;
   import utils-currencies;
   export currencies: func(input: string) -> string;

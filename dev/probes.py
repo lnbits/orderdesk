@@ -63,16 +63,6 @@ async def probe(config):
                     assert context != "public" and result["queued"]
                     send.assert_awaited_once_with(*expected, "Test", None)
                 send.reset_mock()
-        for name in (
-            "notifications.send_notification",
-            "nostr.send_dm",
-            "nostr.publish",
-        ):
-            try:
-                await host.invoke(name, {})
-            except KeyError:
-                continue
-            raise AssertionError("Check new delivery methods")
         key = await host.invoke("nostr.generate_keypair")
         recipient = await host.invoke("nostr.generate_keypair")
         encrypted = await host.invoke(

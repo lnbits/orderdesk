@@ -16,6 +16,8 @@ pub struct Settings {
     pub message_order_shipped: Option<String>,
     pub business_name: Option<String>,
     pub business_address: Option<String>,
+    pub direct_notifications: bool,
+    pub tracking_origin: String,
     pub owner_channels: Vec<String>,
     pub updated_at: String,
 }
@@ -32,6 +34,8 @@ impl Default for Settings {
             message_order_shipped: Some("Your order has been shipped!".into()),
             business_name: None,
             business_address: None,
+            direct_notifications: false,
+            tracking_origin: String::new(),
             owner_channels: vec![],
             updated_at: String::new(),
         }
@@ -41,6 +45,21 @@ impl Settings {
     pub fn parse(data: Value, currencies: &[String], now: String) -> Result<Self> {
         let mut settings: Self = serde_json::from_value(data).map_err(|_| "Invalid settings.")?;
         settings.updated_at = now;
+        if !settings.tracking_origin.is_empty()
+            && !settings
+                .tracking_origin
+                .strip_prefix("https://")
+                .is_some_and(|host| {
+                    !host.is_empty()
+                        && host.len() <= 260
+                        && host.bytes().all(|b| {
+                            b.is_ascii_alphanumeric()
+                                || matches!(b, b'-' | b'.' | b':' | b'[' | b']')
+                        })
+                })
+        {
+            return Err("Supply an HTTPS tracking origin without a path.");
+        }
         if let Some(currency) = &mut settings.fiat_denomination {
             *currency = currency.trim().to_ascii_uppercase();
             if currency.is_empty() {
@@ -113,6 +132,8 @@ pub struct Order {
     pub received_message: Option<String>,
     pub shipped_message: Option<String>,
     pub owner_alert: String,
+    #[serde(default)]
+    pub deliveries: std::collections::BTreeMap<String, String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Proof {
@@ -284,7 +305,12 @@ impl Order {
         sale.created_at.get_or_insert(now.clone());
         // A caller can report a sale before the matching invoice event arrives.
         sale.paid = verified;
-        let received_message = notice(&sale, &id, &settings.message_order_received);
+        let received_message = notice(
+            &sale,
+            &id,
+            &settings.tracking_origin,
+            &settings.message_order_received,
+        );
         let owner_alert = if settings.owner_channels.is_empty() {
             "off"
         } else {
@@ -298,14 +324,32 @@ impl Order {
             received_message,
             shipped_message: None,
             owner_alert,
+            deliveries: Default::default(),
         }
+    }
+    pub fn reconcile(&mut self, receipt: &Receipt) -> Result<bool> {
+        if receipt.order_id != self.id {
+            return Err("Receipt belongs to another order.");
+        }
+        let verified = receipt.verify(&self.sale)?;
+        if self.sale.paid && !verified {
+            return Err("Missing settlement evidence.");
+        }
+        let changed = self.sale.paid != verified;
+        self.sale.paid = verified;
+        Ok(changed)
     }
     pub fn ship(&mut self, value: bool, settings: &Settings, now: String) {
         if value != self.sale.shipped {
             self.sale.shipped = value;
             self.updated_at = now;
             if value {
-                self.shipped_message = notice(&self.sale, &self.id, &settings.message_order_shipped)
+                self.shipped_message = notice(
+                    &self.sale,
+                    &self.id,
+                    &settings.tracking_origin,
+                    &settings.message_order_shipped,
+                )
             }
         }
     }
@@ -341,6 +385,7 @@ impl Order {
             "received_message",
             "shipped_message",
             "owner_alert",
+            "deliveries",
         ] {
             data[name] = raw[name].take();
         }
@@ -409,13 +454,13 @@ fn items(items: &[Value], owner: bool) -> Value {
         line
     }).collect())
 }
-fn notice(sale: &Sale, id: &str, message: &Option<String>) -> Option<String> {
+fn notice(sale: &Sale, id: &str, origin: &str, message: &Option<String>) -> Option<String> {
     if sale.email.is_none() && sale.npub.is_none() {
         return None;
     }
     Some(
         format!(
-            "{} /ext/orderdesk/{id}",
+            "{} {origin}/ext/orderdesk/{id}",
             message.as_deref().unwrap_or_default()
         )
         .trim()

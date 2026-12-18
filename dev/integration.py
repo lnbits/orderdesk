@@ -13,6 +13,8 @@ from unittest.mock import AsyncMock, patch
 from zipfile import ZipFile
 
 import httpx
+import nostr_sdk as sdk
+from lnbits.core.wasm_ext.api.messaging import SendMessageResponse
 from lnbits.core.crud.payments import get_standalone_payment
 from lnbits.core.services.payments import create_invoice
 from lnbits.core.wasm_ext.wasm.events import dispatch_wasm_invoice_paid
@@ -106,25 +108,36 @@ async def exercise(owner, base):
             SETTINGS,
             owner_channels=["email", "nostr", "telegram"],
             email="operations@example.com,office@example.com",
-            npub="merchant@example.com",
+            npub=sdk.Keys.generate().public_key().to_bech32(),
+            telegram="12345",
+            direct_notifications=True,
         )
         result(await owner.put(EXT + "/settings", json=config))
         incoming = sample(
             address="Private address",
             email="customer@example.com",
             phone="private",
-            npub="customer@example.com",
+            npub=sdk.Keys.generate().public_key().to_bech32(),
             items=[dict(ITEM, note="private", token="private")],
             notes={"secret": "private"},
         )
-        with patch(
-            "lnbits.core.services.notifications.send_user_notification", AsyncMock()
-        ) as queue:
+        with (
+            patch(
+                "lnbits.core.services.notifications.send_user_notification", AsyncMock()
+            ) as queue,
+            patch(
+                "lnbits.core.wasm_ext.api.messaging.ExtensionMessagingAPI._send",
+                AsyncMock(return_value=SendMessageResponse(success=True)),
+            ) as directed,
+        ):
             first, second = await asyncio.gather(
                 owner.post(ORDERS, json=incoming), owner.post(ORDERS, json=incoming)
             )
             data = result(first)
             assert result(second)["id"] == data["id"]
+            data = result(await owner.get(ORDERS + "/" + data["id"]))
+            assert directed.await_count == 5
+            assert set(data["deliveries"].values()) == {"sent"}
             assert data["owner_alert"] == "queued" and queue.await_count == 3
             assert data["fiat_amount"] == 2.50 and data["weight"] == "300 g"
             assert all(
@@ -146,6 +159,10 @@ async def exercise(owner, base):
             assert (
                 await owner.post(ORDERS, json=dict(incoming, amount_msat=1))
             ).status_code == 400
+            directed.side_effect = [
+                SendMessageResponse(success=False, error="timeout"),
+                SendMessageResponse(success=False, error="not_configured"),
+            ]
             shipments = await asyncio.gather(
                 *(
                     owner.put(path + "/shipping", json={"shipped": True})
@@ -167,6 +184,12 @@ async def exercise(owner, base):
                 incoming["checking_id"],
             ):
                 assert value not in str(view).lower()
+            assert "deliveries" not in view
+            assert directed.await_count == 7
+            deliveries = result(await owner.get(path))["deliveries"]
+            assert deliveries["shipped.email"] == "unknown"
+            assert deliveries["shipped.nostr"] == "failed"
+            assert deliveries["received.email"] == "sent"
             assert queue.await_count == 3
             result(await owner.delete(path))
             assert (await owner.post(ORDERS, json=incoming)).status_code == 404

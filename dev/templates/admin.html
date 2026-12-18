@@ -176,7 +176,7 @@
             <q-expansion-item group="extras" icon="info" label="More info">
               <q-card>
                 <q-card-section>
-                  <p>Choose the wallet used for sales in Settings and approve its incoming payment watch. Orders stay unpaid until a matching receipt arrives. Customer and custom merchant notifications are unavailable in this preview.</p>
+                  <p>Choose the wallet used for sales in Settings and approve its incoming payment watch. Orders stay unpaid until a matching receipt arrives. Enable direct notifications in Settings to use the instance messaging providers.</p>
                 </q-card-section>
               </q-card>
             </q-expansion-item>
@@ -215,7 +215,9 @@
             <div class="text-caption">New order alerts go to your saved LNbits channels.</div>
             <q-option-group inline type="checkbox" v-model="settingsFormDialog.data.owner_channels"
               :options="channels" />
-            <p class="text-warning q-mt-md">Custom recipients and customer messages can be saved. Delivery is unavailable.</p>
+            <q-toggle v-model="settingsFormDialog.data.direct_notifications"
+              label="Send to custom merchant and customer contacts" />
+            <p class="text-caption">Sends new order notices to the contacts below and order and shipping updates to customer email and npub. Requires configured LNbits providers.</p>
           </q-card>
           <q-card>
             <q-card-section>
@@ -223,7 +225,7 @@
                 filled
                 dense
                 v-model.trim="settingsFormDialog.data.npub"
-                label="Nostr NIP-05 identifier"
+                label="Nostr public key (npub)"
                 hint="  (optional)"
               >
                 <template v-slot:after>
@@ -231,8 +233,7 @@
                     <q-tooltip class="text-left">
                       <span>
                         If you want to receive notifications via Nostr, enter
-                        your NIP-05 identifier here. If you dont have one, grab
-                        one from my.nostr.com
+                        your npub here.
                       </span>
                     </q-tooltip>
                   </q-icon>
