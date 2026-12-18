@@ -196,7 +196,10 @@ const admin = {
       this.settingsFormDialog.show = true
     },
     async updateSettings() {
-      await call('/settings', 'PUT', this.settingsFormDialog.data)
+      await call('/settings', 'PUT', {
+        ...this.settingsFormDialog.data,
+        tracking_origin: base.startsWith('https://') ? base : ''
+      })
       this.settingsFormDialog.show = false
       success('Settings updated')
     },

@@ -38,6 +38,7 @@ return function render(_ctx, _cache) {
   const _component_q_list = _resolveComponent("q-list")
   const _component_q_select = _resolveComponent("q-select")
   const _component_q_option_group = _resolveComponent("q-option-group")
+  const _component_q_toggle = _resolveComponent("q-toggle")
   const _component_q_dialog = _resolveComponent("q-dialog")
   const _directive_close_popup = _resolveDirective("close-popup")
 
@@ -329,7 +330,7 @@ return function render(_ctx, _cache) {
                         default: _withCtx(() => [
                           _createVNode(_component_q_card_section, null, {
                             default: _withCtx(() => [...(_cache[7] || (_cache[7] = [
-                              _createElementVNode("p", null, "Choose the wallet used for sales in Settings and approve its incoming payment watch. Orders stay unpaid until a matching receipt arrives. Customer and custom merchant notifications are unavailable in this preview.", -1 /* CACHED */)
+                              _createElementVNode("p", null, "Choose the wallet used for sales in Settings and approve its incoming payment watch. Orders stay unpaid until a matching receipt arrives. Enable direct notifications in Settings to use the instance messaging providers.", -1 /* CACHED */)
                             ]))]),
                             _: 1 /* STABLE */
                           })
@@ -389,7 +390,12 @@ return function render(_ctx, _cache) {
                           "onUpdate:modelValue": $event => ((_ctx.settingsFormDialog.data.owner_channels) = $event),
                           options: _ctx.channels
                         }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "options"]),
-                        _cache[9] || (_cache[9] = _createElementVNode("p", { class: "text-warning q-mt-md" }, "Custom recipients and customer messages can be saved. Delivery is unavailable.", -1 /* CACHED */))
+                        _createVNode(_component_q_toggle, {
+                          modelValue: _ctx.settingsFormDialog.data.direct_notifications,
+                          "onUpdate:modelValue": $event => ((_ctx.settingsFormDialog.data.direct_notifications) = $event),
+                          label: "Send to custom merchant and customer contacts"
+                        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]),
+                        _cache[9] || (_cache[9] = _createElementVNode("p", { class: "text-caption" }, "Sends new order notices to the contacts below and order and shipping updates to customer email and npub. Requires configured LNbits providers.", -1 /* CACHED */))
                       ]),
                       _: 1 /* STABLE */
                     }),
@@ -403,7 +409,7 @@ return function render(_ctx, _cache) {
                               modelValue: _ctx.settingsFormDialog.data.npub,
                               "onUpdate:modelValue": $event => ((_ctx.settingsFormDialog.data.npub) = $event),
                               modelModifiers: { trim: true },
-                              label: "Nostr NIP-05 identifier",
+                              label: "Nostr public key (npub)",
                               hint: "  (optional)"
                             }, {
                               after: _withCtx(() => [
@@ -414,7 +420,7 @@ return function render(_ctx, _cache) {
                                   default: _withCtx(() => [
                                     _createVNode(_component_q_tooltip, { class: "text-left" }, {
                                       default: _withCtx(() => [...(_cache[10] || (_cache[10] = [
-                                        _createElementVNode("span", null, " If you want to receive notifications via Nostr, enter your NIP-05 identifier here. If you dont have one, grab one from my.nostr.com ", -1 /* CACHED */)
+                                        _createElementVNode("span", null, " If you want to receive notifications via Nostr, enter your npub here. ", -1 /* CACHED */)
                                       ]))]),
                                       _: 1 /* STABLE */
                                     })
@@ -1197,7 +1203,10 @@ const admin = {
       this.settingsFormDialog.show = true
     },
     async updateSettings() {
-      await call('/settings', 'PUT', this.settingsFormDialog.data)
+      await call('/settings', 'PUT', {
+        ...this.settingsFormDialog.data,
+        tracking_origin: base.startsWith('https://') ? base : ''
+      })
       this.settingsFormDialog.show = false
       success('Settings updated')
     },

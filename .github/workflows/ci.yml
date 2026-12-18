@@ -26,13 +26,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: lnbits/lnbits
-          ref: a77b1dcedbff4c97b641d0af1b3d13457e35d28a
+          ref: 8cb59c1d92a57280687e5729b7a15babe443eef2
           path: .ci/core
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
           repository: lnbits/lnbits-extensions-wasm
-          ref: f8fc89e69dd1ee6c6a90f42f33405ddf7cf25687
+          ref: 92c5bc97a865140e1fdedfa899c905466f1a76a8
           path: .ci/registry
           persist-credentials: false
       - uses: actions/checkout@v7
@@ -80,7 +80,7 @@ jobs:
             RELEASE.md
           if-no-files-found: error
   release:
-    # Keep release disabled while custom recipient delivery and callers are blocked.
+    # Keep release disabled until provider verification and caller integration are complete.
     if: false && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: verify
     runs-on: ubuntu-latest

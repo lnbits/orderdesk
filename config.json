@@ -4,7 +4,7 @@
   "short_description": "Track shop orders, verify receipts, manage shipping and print labels.",
   "tile": "/ext-assets/orderdesk/assets/icon.png",
   "version": "0.1.0",
-  "min_lnbits_version": "1.7.1",
+  "min_lnbits_version": "1.8.0-rc1",
   "extension_type": "wasm",
   "contributors": [
     {
@@ -245,6 +245,18 @@
       "description": "Queue opt-in new order alerts using the owner\u2019s LNbits preferences."
     },
     {
+      "id": "messaging.send_email",
+      "description": "Email order and shipping updates to opted-in merchants and their customers."
+    },
+    {
+      "id": "messaging.send_nostr_dm",
+      "description": "Send order and shipping updates to merchant and customer npubs."
+    },
+    {
+      "id": "messaging.send_telegram_message",
+      "description": "Notify the configured merchant Telegram chat about new orders."
+    },
+    {
       "id": "wallet.list",
       "description": "Select a merchant wallet for incoming payment verification."
     }
@@ -253,5 +265,5 @@
     "commerce",
     "orders"
   ],
-  "warning": "Unreleased preview. Requires LNbits dev a77b1dcedbff4c97b641d0af1b3d13457e35d28a. Released 1.7.1 lacks transactions. Caller integration and custom recipient delivery remain blocked."
+  "warning": "Unreleased preview. Requires LNbits dev 8cb59c1d92a57280687e5729b7a15babe443eef2. Released 1.7.1 lacks transactions. Caller integration remains limited. Direct messages require configured providers."
 }

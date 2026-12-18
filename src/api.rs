@@ -1,5 +1,6 @@
 use crate::{
     Result,
+    alerts::{self, Alert},
     host::*,
     lnbits::extension::{host as wit, utils_currencies as fiat},
     model::*,
@@ -129,58 +130,84 @@ pub fn create_order(v: Value) -> Result {
         });
         sale.apply_rate(value.amount, currency)?;
     }
-    let (mut o, new) = transaction(|tx| {
+    let (o, alerts) = transaction(|tx| {
         let mut receipt = receipt(&sale.payment_hash, tx)?;
         if !receipt.order_id.is_empty() {
             let previous = order(&receipt.order_id, Some(tx))?;
             if !sale.same_payment(&previous.sale) {
                 return Err("Payment reference already in use.");
             }
-            return Ok((previous, false));
+            return Ok((previous, None));
         }
         let verified = receipt.verify(&sale)?;
-        let o = Order::new(id(), sale, &config, verified, timestamp());
+        let mut o = Order::new(id(), sale, &config, verified, timestamp());
+        let alerts = alerts::reserve(&mut o, &config, true);
         receipt.order_id = o.id.clone();
         set_in("receipts", &receipt, Some(tx))?;
         set_in("orders", &o.row(), Some(tx))?;
-        Ok((o, true))
+        Ok((o, Some(alerts)))
     })?;
-    if new && !config.owner_channels.is_empty() {
-        // A crash leaves a durable reservation. A retried POST must not send twice.
-        let message = format!(
-            "New {} order • {} sats • /ext/orderdesk/{}",
-            o.sale.source,
-            o.sale.amount_msat / 1000,
-            o.id
-        );
-        for channel in config.owner_channels {
-            if !wit::notifications_send_user_notification(&wit::SendUserNotificationRequest {
-                type_: channel,
-                message: message.clone(),
-            })
-            .queued
-            {
-                return Err("Order saved. Notification status uncertain.");
-            }
-        }
-        o.owner_alert = "queued".into();
-        set("orders", &o.row())?;
+    match alerts {
+        Some(plan) => deliver(o, plan, &config.owner_channels, &config.tracking_origin),
+        None => Ok(o.owner()),
     }
-    Ok(o.owner())
 }
-pub fn update_order(v: Value) -> Result {
-    let mut o = order(key(&v, "order_id")?, None)?;
-    let mut next = Sale::parse(v)?;
-    if !o.sale.same_payment(&next) || o.sale.paid != next.paid {
-        return Err("Payment fields cannot be changed here.");
+
+fn deliver(o: Order, plan: Vec<Alert>, channels: &[String], origin: &str) -> Result {
+    if channels.is_empty() && plan.is_empty() {
+        return Ok(o.owner());
     }
-    let now = timestamp();
-    o.ship(next.shipped, &preferences()?, now.clone());
-    next.created_at = o.sale.created_at;
-    o.sale = next;
-    o.updated_at = now;
-    set("orders", &o.row())?;
-    Ok(o.owner())
+    // Host messaging requires a committed transaction. Merge only the
+    // outcomes so a concurrent payment or shipping change survives.
+    let mut queued = true;
+    for channel in channels {
+        queued &= wit::notifications_send_user_notification(&wit::SendUserNotificationRequest {
+            type_: channel.clone(),
+            message: alerts::merchant_message(&o, origin),
+        })
+        .queued;
+    }
+    let results: Vec<_> = plan.into_iter().map(Alert::send).collect();
+    transaction(|tx| {
+        let mut current = order(&o.id, Some(tx))?;
+        if !channels.is_empty() {
+            current.owner_alert = if queued { "queued" } else { "unknown" }.into();
+        }
+        current.deliveries.extend(results);
+        set_in("orders", &current.row(), Some(tx))?;
+        Ok(current.owner())
+    })
+}
+
+pub fn update_order(v: Value) -> Result {
+    let id = key(&v, "order_id")?.to_owned();
+    let next = Sale::parse(v)?;
+    change_order(&id, next.shipped, Some(next))
+}
+fn change_order(id: &str, shipped: bool, next: Option<Sale>) -> Result {
+    let settings = preferences()?;
+    let (o, plan) = transaction(|tx| {
+        let mut o = order(id, Some(tx))?;
+        if let Some(mut next) = next {
+            if !o.sale.same_payment(&next) || o.sale.paid != next.paid {
+                return Err("Payment fields cannot be changed here.");
+            }
+            next.created_at = o.sale.created_at;
+            next.shipped = o.sale.shipped;
+            o.sale = next;
+            o.updated_at = timestamp();
+        }
+        let notify = shipped && !o.sale.shipped;
+        o.ship(shipped, &settings, timestamp());
+        let plan = if notify {
+            alerts::reserve(&mut o, &settings, false)
+        } else {
+            Vec::new()
+        };
+        set_in("orders", &o.row(), Some(tx))?;
+        Ok((o, plan))
+    })?;
+    deliver(o, plan, &[], "")
 }
 pub fn delete_order(v: Value) -> Result {
     let o = order(key(&v, "order_id")?, None)?;
@@ -189,25 +216,32 @@ pub fn delete_order(v: Value) -> Result {
     Ok(json!({"success":true,"message":"Orders Deleted"}))
 }
 pub fn shipping(v: Value) -> Result {
-    let mut o = order(key(&v, "order_id")?, None)?;
-    o.ship(
+    change_order(
+        key(&v, "order_id")?,
         v["shipped"].as_bool().ok_or("Supply a shipping status.")?,
-        &preferences()?,
-        timestamp(),
-    );
-    set("orders", &o.row())?;
-    Ok(o.owner())
+        None,
+    )
 }
 pub fn paid(v: Value) -> Result {
     let hash = key(&v, "payment_hash")?;
-    let receipt: Receipt =
-        single("receipts", json!({"payment_hash":hash}), None)?.ok_or("Record not found.")?;
-    let o = order(&receipt.order_id, None)?;
     let paid = v["paid"].as_bool().ok_or("Supply a payment status.")?;
-    if paid != receipt.verify(&o.sale)? {
-        return Err("Status requires a matching settled invoice.");
+    transaction(|tx| {
+        let receipt: Receipt = single("receipts", json!({"payment_hash":hash}), Some(tx))?
+            .ok_or("Record not found.")?;
+        let o = reconcile(&receipt, tx)?;
+        if paid != o.sale.paid {
+            return Err("Status requires a matching settled invoice.");
+        }
+        Ok(o.owner())
+    })
+}
+fn reconcile(receipt: &Receipt, tx: &str) -> Result<Order> {
+    let mut o = order(&receipt.order_id, Some(tx))?;
+    if o.reconcile(receipt)? {
+        o.updated_at = timestamp();
+        set_in("orders", &o.row(), Some(tx))?;
     }
-    Ok(o.owner())
+    Ok(o)
 }
 pub fn record_payment(event: Value) -> Result {
     let Some(proof) = Proof::event(&event)? else {
@@ -216,14 +250,17 @@ pub fn record_payment(event: Value) -> Result {
     let hash = key(&event, "paymentHash")?;
     transaction(|tx| {
         let mut receipt = receipt(hash, tx)?;
-        if !receipt.observe(proof)? {
-            return Ok(json!({"duplicate":true}));
-        }
+        let fresh = receipt.observe(proof)?;
         if !receipt.order_id.is_empty() {
-            let mut o = order(&receipt.order_id, Some(tx))?;
-            o.sale.paid = receipt.verify(&o.sale)?;
-            o.updated_at = timestamp();
-            set_in("orders", &o.row(), Some(tx))?;
+            match reconcile(&receipt, tx) {
+                Err("Record not found.") => (), // Deleted order. Keep the receipt tombstone.
+                result => {
+                    result?;
+                }
+            }
+        }
+        if !fresh {
+            return Ok(json!({"duplicate":true}));
         }
         set_in("receipts", &receipt, Some(tx))?;
         Ok(json!({"matched":!receipt.order_id.is_empty()}))

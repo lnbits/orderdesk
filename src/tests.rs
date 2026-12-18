@@ -151,10 +151,71 @@ fn settings_and_normalization() {
     let v = json!({"email":"a@example.net, b@example.net","owner_channels":["email","email"],"fiat_denomination":" usd "});
     let settings = Settings::parse(v.clone(), &["USD".into()], String::new()).unwrap();
     assert_eq!(settings.owner_channels, ["email"]);
+    assert!(
+        Settings::parse(
+            json!({"tracking_origin":"https://evil.example/redirect?"}),
+            &[],
+            String::new()
+        )
+        .is_err()
+    );
+    let origin = Settings::parse(
+        json!({"tracking_origin":"https://shop.example"}),
+        &[],
+        String::new(),
+    )
+    .unwrap();
+    let mut current = order();
+    current.ship(true, &origin, "later".into());
+    assert!(
+        current
+            .shipped_message
+            .unwrap()
+            .ends_with("https://shop.example/ext/orderdesk/order")
+    );
     assert!(Settings::parse(v, &[], String::new()).is_err());
     assert!(Settings::parse(json!({"email":"plain"}), &[], String::new()).is_err());
     assert_eq!(
         normalize_date("2026-04-03T11:10:00+02:00").unwrap(),
         "2026-04-03T09:10:00.000000Z"
     );
+}
+
+#[test]
+fn reserve_direct_alerts_once_without_public_delivery_details() {
+    let mut o = order();
+    let mut settings = Settings {
+        email: Some("merchant@example.com".into()),
+        telegram: Some("123".into()),
+        ..Settings::default()
+    };
+    assert!(crate::alerts::reserve(&mut o, &settings, true).is_empty());
+    settings.direct_notifications = true;
+    assert_eq!(crate::alerts::reserve(&mut o, &settings, true).len(), 3);
+    assert_eq!(o.deliveries["received.nostr"], "invalid");
+    assert!(crate::alerts::reserve(&mut o, &settings, true).is_empty());
+    o.ship(true, &settings, "now".into());
+    assert_eq!(crate::alerts::reserve(&mut o, &settings, false).len(), 1);
+    let mut stored = Order::read(&o.row()).unwrap();
+    assert!(crate::alerts::reserve(&mut stored, &settings, false).is_empty());
+    assert!(stored.tracking(&settings).get("deliveries").is_none());
+}
+
+#[test]
+fn reconcile_only_bound_verified_receipts() {
+    let mut o = order();
+    let mut r = Receipt {
+        id: "id".into(),
+        order_id: o.id.clone(),
+        payment_hash: o.sale.payment_hash.clone(),
+        proof: String::new(),
+    };
+    assert!(!o.reconcile(&r).unwrap());
+    r.observe(Proof::event(&settled()).unwrap().unwrap())
+        .unwrap();
+    assert!(o.reconcile(&r).unwrap());
+    assert!(o.sale.paid);
+    assert!(!o.reconcile(&r).unwrap());
+    r.order_id = "other".into();
+    assert!(o.reconcile(&r).is_err());
 }
