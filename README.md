@@ -2,7 +2,7 @@
 
 [Original Python Orders project](https://github.com/lnbits/orders/tree/694ff60555befc0fc413080d57ffce7bd9b00d73) · [Release blockers](BLOCKERS.md)
 
-**Unreleased development preview.** Requires [LNbits dev 65ac92c](https://github.com/lnbits/lnbits/tree/65ac92cb83845e841560c122f2f4f53720c8f9ae). Use this revision for authenticated WASM receipt lookups, wallet history and transactional storage.
+**Development prerelease.** Requires [LNbits dev 1e19454](https://github.com/lnbits/lnbits/tree/1e19454393f2f3b8479ec2decd1e1ff636c20ea8). Use this revision for authenticated WASM receipt lookups, wallet history and transactional storage.
 
 ## Missing features
 
@@ -72,8 +72,8 @@ Set `ORDERDESK_PORT` to an available loopback port if 18250 is busy. The suite i
 | Recipient rules and Nostr alternatives | `dev/probes.py` |
 | Light and dark themes, desktop and mobile, settings, search, shipping, CSV, public tracking, receipt tables and QR decoding | `dev/test.mjs` |
 
-## Release hold and credits
+## Development releases and credits
 
-The release job is disabled. After resolving the missing features and verifying parity, enable the release job, run main CI and tag the exact passing commit as `v0.1.0`. The tag workflow verifies the installable ZIP and passes the same artifact with SHA256SUMS to the release job. Verify public downloads and compatibility before any registry update.
+Run CI from main with **Publish verified development prerelease** enabled to publish the tested ZIP and SHA256SUMS. Stable releases remain disabled pending provider verification and legacy caller compatibility. See [the limitations](BLOCKERS.md).
 
 Original Orders templates, icon and interface by Alan Bits and the LNbits community. The upstream manifest says MIT, while its LICENSE contains the Don't Be A Dick Public License 1.1. That file is preserved verbatim. See THIRD_PARTY_LICENSE for the bridge.
