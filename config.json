@@ -321,5 +321,5 @@
     "commerce",
     "orders"
   ],
-  "warning": "Unreleased preview. Requires LNbits dev 65ac92cb83845e841560c122f2f4f53720c8f9ae. Released 1.7.1 lacks transactions. Caller integration remains limited. Direct messages require configured providers."
+  "warning": "Development prerelease. Requires LNbits dev 1e19454393f2f3b8479ec2decd1e1ff636c20ea8 or a compatible build. Automatic Python TPoS and Webshop integration and Python TPoS on-chain verification are unavailable. Direct messages require configured providers."
 }
