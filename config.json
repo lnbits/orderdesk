@@ -83,6 +83,16 @@
         "name": "wallets",
         "visibility": "authenticated",
         "sync": true
+      },
+      {
+        "name": "import-pos",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "recover",
+        "visibility": "authenticated",
+        "sync": true
       }
     ]
   },
@@ -95,6 +105,14 @@
       "auth": "user",
       "entrypoint": "ui/index.html",
       "path_params": {}
+    },
+    {
+      "path": "/orderdesk/import/{checkout_id}",
+      "auth": "user",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "checkout_id": "checkout_id"
+      }
     },
     {
       "path": "/orderdesk/{order_id}",
@@ -217,6 +235,24 @@
       "auth": "user",
       "response_mode": "http",
       "path_params": {}
+    },
+    {
+      "method": "POST",
+      "path": "/orders/pos",
+      "export": "import-pos",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {}
+    },
+    {
+      "method": "POST",
+      "path": "/orders/{order_id}/recover",
+      "export": "recover",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "order_id": "order_id"
+      }
     }
   ],
   "permissions": [
@@ -259,11 +295,31 @@
     {
       "id": "wallet.list",
       "description": "Select a merchant wallet for incoming payment verification."
+    },
+    {
+      "id": "wallet.payments.read",
+      "description": "Check tagged incoming settlements for an unpaid order on the selected wallet."
+    },
+    {
+      "id": "wallet.payments.refresh",
+      "description": "Verify the recorded checking ID and refresh pending payments on request."
+    },
+    {
+      "id": "extension.api.request",
+      "description": "Import verified receipts from your enabled POS extension.",
+      "policies": [
+        {
+          "id": "pos",
+          "access": [
+            "read"
+          ]
+        }
+      ]
     }
   ],
   "tags": [
     "commerce",
     "orders"
   ],
-  "warning": "Unreleased preview. Requires LNbits dev 8cb59c1d92a57280687e5729b7a15babe443eef2. Released 1.7.1 lacks transactions. Caller integration remains limited. Direct messages require configured providers."
+  "warning": "Unreleased preview. Requires LNbits dev 65ac92cb83845e841560c122f2f4f53720c8f9ae. Released 1.7.1 lacks transactions. Caller integration remains limited. Direct messages require configured providers."
 }

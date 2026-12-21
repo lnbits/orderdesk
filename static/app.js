@@ -25,8 +25,13 @@ return function render(_ctx, _cache) {
   const _component_q_btn = _resolveComponent("q-btn")
   const _component_q_card_section = _resolveComponent("q-card-section")
   const _component_q_card = _resolveComponent("q-card")
-  const _component_q_icon = _resolveComponent("q-icon")
   const _component_q_input = _resolveComponent("q-input")
+  const _component_q_expansion_item = _resolveComponent("q-expansion-item")
+  const _component_q_select = _resolveComponent("q-select")
+  const _component_q_checkbox = _resolveComponent("q-checkbox")
+  const _component_q_card_actions = _resolveComponent("q-card-actions")
+  const _component_q_dialog = _resolveComponent("q-dialog")
+  const _component_q_icon = _resolveComponent("q-icon")
   const _component_q_th = _resolveComponent("q-th")
   const _component_q_tr = _resolveComponent("q-tr")
   const _component_q_tooltip = _resolveComponent("q-tooltip")
@@ -34,12 +39,9 @@ return function render(_ctx, _cache) {
   const _component_q_badge = _resolveComponent("q-badge")
   const _component_q_table = _resolveComponent("q-table")
   const _component_q_separator = _resolveComponent("q-separator")
-  const _component_q_expansion_item = _resolveComponent("q-expansion-item")
   const _component_q_list = _resolveComponent("q-list")
-  const _component_q_select = _resolveComponent("q-select")
   const _component_q_option_group = _resolveComponent("q-option-group")
   const _component_q_toggle = _resolveComponent("q-toggle")
-  const _component_q_dialog = _resolveComponent("q-dialog")
   const _directive_close_popup = _resolveDirective("close-popup")
 
   return (_openBlock(), _createElementBlock("div", _hoisted_1, [
@@ -67,7 +69,104 @@ return function render(_ctx, _cache) {
         ]),
         _: 1 /* STABLE */
       }),
-      _cache[5] || (_cache[5] = _createElementVNode("div", { class: "q-mt-lg" }, [
+      _createVNode(_component_q_card, null, {
+        default: _withCtx(() => [
+          _createVNode(_component_q_expansion_item, {
+            icon: "point_of_sale",
+            label: "Import paid POS receipt",
+            "default-opened": !!_ctx.initialCheckout
+          }, {
+            default: _withCtx(() => [
+              _createVNode(_component_q_card_section, null, {
+                default: _withCtx(() => [
+                  _cache[1] || (_cache[1] = _createElementVNode("p", null, "Check the sale in POS first. Import reads the payment and items from your POS account. Repeating an import returns the same order.", -1 /* CACHED */)),
+                  _createVNode(_component_q_input, {
+                    outlined: "",
+                    dense: "",
+                    modelValue: _ctx.importId,
+                    "onUpdate:modelValue": $event => ((_ctx.importId) = $event),
+                    label: "POS checkout ID",
+                    maxlength: "64"
+                  }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]),
+                  _createVNode(_component_q_btn, {
+                    class: "q-mt-sm",
+                    color: "primary",
+                    label: "Verify and import",
+                    disable: !_ctx.importId.trim(),
+                    loading: _ctx.importing,
+                    onClick: _ctx.importPos
+                  }, null, 8 /* PROPS */, ["disable", "loading", "onClick"])
+                ]),
+                _: 1 /* STABLE */
+              })
+            ]),
+            _: 1 /* STABLE */
+          }, 8 /* PROPS */, ["default-opened"])
+        ]),
+        _: 1 /* STABLE */
+      }),
+      _createVNode(_component_q_dialog, {
+        "model-value": !!_ctx.recovery,
+        persistent: ""
+      }, {
+        default: _withCtx(() => [
+          (_ctx.recovery)
+            ? (_openBlock(), _createBlock(_component_q_card, {
+                key: 0,
+                style: {"max-width":"420px"}
+              }, {
+                default: _withCtx(() => [
+                  _createVNode(_component_q_card_section, null, {
+                    default: _withCtx(() => [
+                      _cache[2] || (_cache[2] = _createElementVNode("div", { class: "text-h6" }, "Recover Lightning payment", -1 /* CACHED */)),
+                      _cache[3] || (_cache[3] = _createElementVNode("p", null, "Refresh the original invoice and verify the incoming amount, payment hash and source in this wallet.", -1 /* CACHED */)),
+                      _createVNode(_component_q_select, {
+                        filled: "",
+                        dense: "",
+                        modelValue: _ctx.recovery.wallet,
+                        "onUpdate:modelValue": $event => ((_ctx.recovery.wallet) = $event),
+                        options: _ctx.wallets,
+                        label: "Receiving wallet",
+                        "emit-value": "",
+                        "map-options": ""
+                      }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "options"]),
+                      (_ctx.recovery.terminal)
+                        ? (_openBlock(), _createBlock(_component_q_checkbox, {
+                            key: 0,
+                            modelValue: _ctx.recovery.confirmed,
+                            "onUpdate:modelValue": $event => ((_ctx.recovery.confirmed) = $event),
+                            label: 'I checked terminal ' + _ctx.recovery.terminal + ' in TPoS. Wallet history cannot confirm the terminal ID.'
+                          }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "label"]))
+                        : _createCommentVNode("v-if", true)
+                    ]),
+                    _: 1 /* STABLE */
+                  }),
+                  _createVNode(_component_q_card_actions, { align: "right" }, {
+                    default: _withCtx(() => [
+                      _createVNode(_component_q_btn, {
+                        flat: "",
+                        label: "Cancel",
+                        disable: _ctx.recovering,
+                        onClick: $event => (_ctx.recovery = null)
+                      }, null, 8 /* PROPS */, ["disable", "onClick"]),
+                      _createVNode(_component_q_btn, {
+                        color: "primary",
+                        label: "Check payment",
+                        disable: !_ctx.recovery.wallet || (!!_ctx.recovery.terminal && !_ctx.recovery.confirmed),
+                        loading: _ctx.recovering,
+                        onClick: _ctx.checkPayment
+                      }, null, 8 /* PROPS */, ["disable", "loading", "onClick"])
+                    ]),
+                    _: 1 /* STABLE */
+                  })
+                ]),
+                _: 1 /* STABLE */
+              }))
+            : _createCommentVNode("v-if", true)
+        ]),
+        _: 1 /* STABLE */
+      }, 8 /* PROPS */, ["model-value"]),
+      _cache[9] || (_cache[9] = _createElementVNode("div", { class: "q-mt-lg" }, [
         _createElementVNode("span", { class: "text-h5" }, "Orders")
       ], -1 /* CACHED */)),
       _createVNode(_component_q_card, {
@@ -110,7 +209,7 @@ return function render(_ctx, _cache) {
                     icon: "file_download",
                     onClick: _ctx.exportOrdersCSV
                   }, {
-                    default: _withCtx(() => [...(_cache[1] || (_cache[1] = [
+                    default: _withCtx(() => [...(_cache[4] || (_cache[4] = [
                       _createTextVNode("CSV", -1 /* CACHED */)
                     ]))]),
                     _: 1 /* STABLE */
@@ -153,6 +252,28 @@ return function render(_ctx, _cache) {
                     default: _withCtx(() => [
                       _createVNode(_component_q_td, { "auto-width": "" }, {
                         default: _withCtx(() => [
+                          (!props.row.paid && props.row.recoverable)
+                            ? (_openBlock(), _createBlock(_component_q_btn, {
+                                key: 0,
+                                flat: "",
+                                dense: "",
+                                size: "xs",
+                                icon: "sync",
+                                "aria-label": "Recover Lightning payment",
+                                color: "primary",
+                                onClick: _withModifiers($event => (_ctx.recover(props.row)), ["stop"])
+                              }, {
+                                default: _withCtx(() => [
+                                  _createVNode(_component_q_tooltip, null, {
+                                    default: _withCtx(() => [...(_cache[5] || (_cache[5] = [
+                                      _createTextVNode("Recover Lightning payment", -1 /* CACHED */)
+                                    ]))]),
+                                    _: 1 /* STABLE */
+                                  })
+                                ]),
+                                _: 1 /* STABLE */
+                              }, 8 /* PROPS */, ["onClick"]))
+                            : _createCommentVNode("v-if", true),
                           _createVNode(_component_q_btn, {
                             flat: "",
                             dense: "",
@@ -191,7 +312,7 @@ return function render(_ctx, _cache) {
                           }, {
                             default: _withCtx(() => [
                               _createVNode(_component_q_tooltip, null, {
-                                default: _withCtx(() => [...(_cache[2] || (_cache[2] = [
+                                default: _withCtx(() => [...(_cache[6] || (_cache[6] = [
                                   _createTextVNode("Open public page", -1 /* CACHED */)
                                 ]))]),
                                 _: 1 /* STABLE */
@@ -211,7 +332,7 @@ return function render(_ctx, _cache) {
                           }, {
                             default: _withCtx(() => [
                               _createVNode(_component_q_tooltip, null, {
-                                default: _withCtx(() => [...(_cache[3] || (_cache[3] = [
+                                default: _withCtx(() => [...(_cache[7] || (_cache[7] = [
                                   _createTextVNode("Print shipping label", -1 /* CACHED */)
                                 ]))]),
                                 _: 1 /* STABLE */
@@ -231,7 +352,7 @@ return function render(_ctx, _cache) {
                           }, {
                             default: _withCtx(() => [
                               _createVNode(_component_q_tooltip, null, {
-                                default: _withCtx(() => [...(_cache[4] || (_cache[4] = [
+                                default: _withCtx(() => [...(_cache[8] || (_cache[8] = [
                                   _createTextVNode(" Delete ", -1 /* CACHED */)
                                 ]))]),
                                 _: 1 /* STABLE */
@@ -308,7 +429,7 @@ return function render(_ctx, _cache) {
       _createVNode(_component_q_card, null, {
         default: _withCtx(() => [
           _createVNode(_component_q_card_section, null, {
-            default: _withCtx(() => [...(_cache[6] || (_cache[6] = [
+            default: _withCtx(() => [...(_cache[10] || (_cache[10] = [
               _createElementVNode("h6", { class: "text-subtitle1 q-my-none" }, "Orders", -1 /* CACHED */),
               _createElementVNode("p", null, "View TPoS and Webshop orders. Automatic imports require updated callers.", -1 /* CACHED */)
             ]))]),
@@ -329,7 +450,7 @@ return function render(_ctx, _cache) {
                       _createVNode(_component_q_card, null, {
                         default: _withCtx(() => [
                           _createVNode(_component_q_card_section, null, {
-                            default: _withCtx(() => [...(_cache[7] || (_cache[7] = [
+                            default: _withCtx(() => [...(_cache[11] || (_cache[11] = [
                               _createElementVNode("p", null, "Choose the wallet used for sales in Settings and approve its incoming payment watch. Orders stay unpaid until a matching receipt arrives. Enable direct notifications in Settings to use the instance messaging providers.", -1 /* CACHED */)
                             ]))]),
                             _: 1 /* STABLE */
@@ -362,7 +483,7 @@ return function render(_ctx, _cache) {
               class: "q-pa-lg q-pt-xl lnbits__dialog-card q-col-gutter-md"
             }, {
               default: _withCtx(() => [
-                _cache[13] || (_cache[13] = _createElementVNode("span", { class: "text-h5" }, "Settings", -1 /* CACHED */)),
+                _cache[17] || (_cache[17] = _createElementVNode("span", { class: "text-h5" }, "Settings", -1 /* CACHED */)),
                 _createVNode(_component_q_select, {
                   filled: "",
                   dense: "",
@@ -382,7 +503,7 @@ return function render(_ctx, _cache) {
                   default: _withCtx(() => [
                     _createVNode(_component_q_card, { class: "q-pa-md" }, {
                       default: _withCtx(() => [
-                        _cache[8] || (_cache[8] = _createElementVNode("div", { class: "text-caption" }, "New order alerts go to your saved LNbits channels.", -1 /* CACHED */)),
+                        _cache[12] || (_cache[12] = _createElementVNode("div", { class: "text-caption" }, "New order alerts go to your saved LNbits channels.", -1 /* CACHED */)),
                         _createVNode(_component_q_option_group, {
                           inline: "",
                           type: "checkbox",
@@ -395,7 +516,7 @@ return function render(_ctx, _cache) {
                           "onUpdate:modelValue": $event => ((_ctx.settingsFormDialog.data.direct_notifications) = $event),
                           label: "Send to custom merchant and customer contacts"
                         }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]),
-                        _cache[9] || (_cache[9] = _createElementVNode("p", { class: "text-caption" }, "Sends new order notices to the contacts below and order and shipping updates to customer email and npub. Requires configured LNbits providers.", -1 /* CACHED */))
+                        _cache[13] || (_cache[13] = _createElementVNode("p", { class: "text-caption" }, "Sends new order notices to the contacts below and order and shipping updates to customer email and npub. Requires configured LNbits providers.", -1 /* CACHED */))
                       ]),
                       _: 1 /* STABLE */
                     }),
@@ -419,7 +540,7 @@ return function render(_ctx, _cache) {
                                 }, {
                                   default: _withCtx(() => [
                                     _createVNode(_component_q_tooltip, { class: "text-left" }, {
-                                      default: _withCtx(() => [...(_cache[10] || (_cache[10] = [
+                                      default: _withCtx(() => [...(_cache[14] || (_cache[14] = [
                                         _createElementVNode("span", null, " If you want to receive notifications via Nostr, enter your npub here. ", -1 /* CACHED */)
                                       ]))]),
                                       _: 1 /* STABLE */
@@ -573,7 +694,7 @@ return function render(_ctx, _cache) {
                     color: "primary",
                     type: "button"
                   }, {
-                    default: _withCtx(() => [...(_cache[11] || (_cache[11] = [
+                    default: _withCtx(() => [...(_cache[15] || (_cache[15] = [
                       _createTextVNode("Update", -1 /* CACHED */)
                     ]))]),
                     _: 1 /* STABLE */
@@ -583,7 +704,7 @@ return function render(_ctx, _cache) {
                     color: "grey",
                     class: "q-ml-auto"
                   }, {
-                    default: _withCtx(() => [...(_cache[12] || (_cache[12] = [
+                    default: _withCtx(() => [...(_cache[16] || (_cache[16] = [
                       _createTextVNode("Cancel", -1 /* CACHED */)
                     ]))]),
                     _: 1 /* STABLE */
@@ -1063,6 +1184,7 @@ async function label(order) {
 }
 const admin = {
   render: adminView,
+  props: {initialCheckout: {type: String, default: ''}},
   data: function () {
     return {
       settingsFormDialog: {
@@ -1077,6 +1199,10 @@ const admin = {
       })),
       wallets: [],
       wallet: null,
+      importId: this.initialCheckout,
+      importing: false,
+      recovery: null,
+      recovering: false,
       requestId: 0,
       ordersList: [],
       ordersTable: {
@@ -1183,6 +1309,40 @@ const admin = {
         call('/orders/' + id)
       ])
       return label({...settings, ...order})
+    },
+    async importPos() {
+      if (this.importing || !this.importId.trim()) return
+      this.importing = true
+      try {
+        const sale = await call('/orders/pos', 'POST', {checkout_id: this.importId.trim()})
+        this.importId = ''
+        this.ordersTable.pagination.page = 1
+        await this.getOrders()
+        success('Verified POS receipt for order ' + sale.id)
+      } finally {
+        this.importing = false
+      }
+    },
+    async recover(row) {
+      this.wallets = await call('/wallets')
+      this.recovery = {id: row.id, terminal: row.tpos_id, wallet: null, confirmed: false}
+    },
+    async checkPayment() {
+      const current = this.recovery
+      if (this.recovering || !current?.wallet || (current.terminal && !current.confirmed)) return
+      this.recovering = true
+      try {
+        const result = await call('/orders/' + current.id + '/recover', 'POST', {
+          wallet_id: current.wallet,
+          terminal_id: current.terminal || undefined
+        })
+        if (!result.paid) throw new Error('Payment could not be verified.')
+        this.recovery = null
+        await this.getOrders()
+        success('Incoming payment verified')
+      } finally {
+        this.recovering = false
+      }
     },
     async watch() {
       const result = await request({
@@ -1302,7 +1462,8 @@ function publicPage(context) {
 }
 async function start() {
   const context = await request({action: 'context'})
-  const app = Vue.createApp(context.public ? publicPage(context) : admin)
+  const app = Vue.createApp(context.public ? publicPage(context) : admin,
+    context.public ? {} : {initialCheckout: context.routeParams?.checkout_id || ''})
   app.use(Quasar, {plugins: {Notify: Quasar.Notify, Dialog: Quasar.Dialog}})
   app.config.errorHandler = error
   await followTheme()

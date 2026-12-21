@@ -214,6 +214,12 @@ impl Receipt {
 }
 impl Sale {
     pub fn parse(data: Value) -> Result<Self> {
+        Self::parse_source(data, false)
+    }
+    pub fn from_pos(data: Value) -> Result<Self> {
+        Self::parse_source(data, true)
+    }
+    fn parse_source(data: Value, pos: bool) -> Result<Self> {
         if data.to_string().len() > 32768 {
             return Err("Order too large.");
         }
@@ -225,10 +231,17 @@ impl Sale {
                 .payment_hash
                 .bytes()
                 .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase());
-        if !external_checkout && !is_hash(&sale.payment_hash)
+        let pos_chain = pos
+            && sale.payment_hash == sale.checking_id
+            && crate::settlement::checkout_id(&sale.payment_hash);
+        if !external_checkout && !pos_chain && !is_hash(&sale.payment_hash)
             || sale.checking_id.trim().is_empty()
             || sale.checking_id.len() > 256
-            || !matches!(sale.source.as_str(), "webshop" | "tpos")
+            || (if pos {
+                sale.source != "pos"
+            } else {
+                !matches!(sale.source.as_str(), "webshop" | "tpos")
+            })
             || (sale.source == "tpos" && sale.tpos_id.as_deref().is_none_or(str::is_empty))
             || (sale.source == "webshop" && sale.tpos_id.is_some())
         {
@@ -441,7 +454,7 @@ fn email(s: &str) -> bool {
                 && !domain.ends_with('.')
         })
 }
-fn is_hash(s: &str) -> bool {
+pub fn is_hash(s: &str) -> bool {
     s.len() == 64
         && s.bytes()
             .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
