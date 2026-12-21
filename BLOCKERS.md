@@ -1,6 +1,6 @@
-# Release hold
+# Stable release hold
 
-The test target is LNbits dev `65ac92cb83845e841560c122f2f4f53720c8f9ae`, rechecked against upstream dev. The 1.7.1 release lacks the storage transaction methods. Releases are on hold.
+The test target is LNbits dev `1e19454393f2f3b8479ec2decd1e1ff636c20ea8`. The 1.7.1 release lacks the storage transaction methods. Stable releases are on hold. Development prereleases cover the supported workflows described in the README.
 
 ## Receipt recovery and delivery
 
