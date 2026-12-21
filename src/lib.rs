@@ -2,6 +2,7 @@ mod alerts;
 mod api;
 mod host;
 mod model;
+mod settlement;
 
 use serde_json::{Value, json};
 wit_bindgen::generate!({ path: "wasm/orderdesk.wit", world: "orderdesk", generate_all });
@@ -52,6 +53,8 @@ routes!(
     save_settings,
     list_orders,
     create_order,
+    import_pos,
+    recover,
     read_order,
     update_order,
     delete_order,

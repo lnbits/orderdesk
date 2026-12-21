@@ -19,6 +19,29 @@
         </q-card-section>
       </q-card>
 
+      <q-card>
+        <q-expansion-item icon="point_of_sale" label="Import paid POS receipt" :default-opened="!!initialCheckout">
+          <q-card-section>
+            <p>Check the sale in POS first. Import reads the payment and items from your POS account. Repeating an import returns the same order.</p>
+            <q-input outlined dense v-model="importId" label="POS checkout ID" maxlength="64" />
+            <q-btn class="q-mt-sm" color="primary" label="Verify and import" :disable="!importId.trim()" :loading="importing" @click="importPos" />
+          </q-card-section>
+        </q-expansion-item>
+      </q-card>
+      <q-dialog :model-value="!!recovery" persistent>
+        <q-card v-if="recovery" style="max-width: 420px">
+          <q-card-section>
+            <div class="text-h6">Recover Lightning payment</div>
+            <p>Refresh the original invoice and verify the incoming amount, payment hash and source in this wallet.</p>
+            <q-select filled dense v-model="recovery.wallet" :options="wallets" label="Receiving wallet" emit-value map-options />
+            <q-checkbox v-if="recovery.terminal" v-model="recovery.confirmed" :label="'I checked terminal ' + recovery.terminal + ' in TPoS. Wallet history cannot confirm the terminal ID.'" />
+          </q-card-section>
+          <q-card-actions align="right">
+            <q-btn flat label="Cancel" :disable="recovering" @click="recovery = null" />
+            <q-btn color="primary" label="Check payment" :disable="!recovery.wallet || (!!recovery.terminal && !recovery.confirmed)" :loading="recovering" @click="checkPayment" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
       <div class="q-mt-lg">
         <span class="text-h5">Orders</span>
       </div>
@@ -79,6 +102,10 @@
             <template v-slot:body="props">
               <q-tr :props="props">
                 <q-td auto-width>
+                  <q-btn v-if="!props.row.paid && props.row.recoverable" flat dense size="xs" icon="sync"
+                    aria-label="Recover Lightning payment" color="primary" @click.stop="recover(props.row)">
+                    <q-tooltip>Recover Lightning payment</q-tooltip>
+                  </q-btn>
                   <q-btn
                     flat
                     dense

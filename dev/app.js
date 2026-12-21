@@ -56,6 +56,7 @@ async function label(order) {
 }
 const admin = {
   render: adminView,
+  props: {initialCheckout: {type: String, default: ''}},
   data: function () {
     return {
       settingsFormDialog: {
@@ -70,6 +71,10 @@ const admin = {
       })),
       wallets: [],
       wallet: null,
+      importId: this.initialCheckout,
+      importing: false,
+      recovery: null,
+      recovering: false,
       requestId: 0,
       ordersList: [],
       ordersTable: {
@@ -176,6 +181,40 @@ const admin = {
         call('/orders/' + id)
       ])
       return label({...settings, ...order})
+    },
+    async importPos() {
+      if (this.importing || !this.importId.trim()) return
+      this.importing = true
+      try {
+        const sale = await call('/orders/pos', 'POST', {checkout_id: this.importId.trim()})
+        this.importId = ''
+        this.ordersTable.pagination.page = 1
+        await this.getOrders()
+        success('Verified POS receipt for order ' + sale.id)
+      } finally {
+        this.importing = false
+      }
+    },
+    async recover(row) {
+      this.wallets = await call('/wallets')
+      this.recovery = {id: row.id, terminal: row.tpos_id, wallet: null, confirmed: false}
+    },
+    async checkPayment() {
+      const current = this.recovery
+      if (this.recovering || !current?.wallet || (current.terminal && !current.confirmed)) return
+      this.recovering = true
+      try {
+        const result = await call('/orders/' + current.id + '/recover', 'POST', {
+          wallet_id: current.wallet,
+          terminal_id: current.terminal || undefined
+        })
+        if (!result.paid) throw new Error('Payment could not be verified.')
+        this.recovery = null
+        await this.getOrders()
+        success('Incoming payment verified')
+      } finally {
+        this.recovering = false
+      }
     },
     async watch() {
       const result = await request({
@@ -295,7 +334,8 @@ function publicPage(context) {
 }
 async function start() {
   const context = await request({action: 'context'})
-  const app = Vue.createApp(context.public ? publicPage(context) : admin)
+  const app = Vue.createApp(context.public ? publicPage(context) : admin,
+    context.public ? {} : {initialCheckout: context.routeParams?.checkout_id || ''})
   app.use(Quasar, {plugins: {Notify: Quasar.Notify, Dialog: Quasar.Dialog}})
   app.config.errorHandler = error
   await followTheme()

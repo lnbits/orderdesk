@@ -110,6 +110,12 @@ pub fn list_orders(v: Value) -> Result {
         .map(|row| {
             let mut row = row.clone();
             let data = row.as_object_mut().ok_or("Invalid row.")?;
+            let recoverable = data
+                .get("payment_hash")
+                .and_then(Value::as_str)
+                .is_some_and(is_hash)
+                && matches!(data["source"].as_str(), Some("webshop" | "tpos"));
+            data.insert("recoverable".into(), json!(recoverable));
             for key in ["payment_hash", "checking_id", "data", "phone"] {
                 data.remove(key);
             }
@@ -119,7 +125,13 @@ pub fn list_orders(v: Value) -> Result {
     Ok(json!({"data":data,"total":page.total}))
 }
 pub fn create_order(v: Value) -> Result {
-    let mut sale = Sale::parse(v)?;
+    insert(Sale::parse(v)?, None)
+}
+pub fn import_pos(v: Value) -> Result {
+    let (sale, proof) = crate::settlement::pos(key(&v, "checkout_id")?)?;
+    insert(sale, Some(proof))
+}
+fn insert(mut sale: Sale, proof: Option<Proof>) -> Result {
     let config = preferences()?;
     if let Some(currency) = &config.fiat_denomination
         && sale.fiat_amount.is_none()
@@ -132,6 +144,9 @@ pub fn create_order(v: Value) -> Result {
     }
     let (o, alerts) = transaction(|tx| {
         let mut receipt = receipt(&sale.payment_hash, tx)?;
+        if let Some(proof) = proof {
+            receipt.observe(proof)?;
+        }
         if !receipt.order_id.is_empty() {
             let previous = order(&receipt.order_id, Some(tx))?;
             if !sale.same_payment(&previous.sale) {
@@ -243,6 +258,25 @@ fn reconcile(receipt: &Receipt, tx: &str) -> Result<Order> {
     }
     Ok(o)
 }
+pub fn recover(v: Value) -> Result {
+    let o = order(key(&v, "order_id")?, None)?;
+    if o.sale.paid {
+        return Ok(o.owner());
+    }
+    let proof =
+        crate::settlement::lightning(&o.sale, key(&v, "wallet_id")?, v["terminal_id"].as_str())?;
+    transaction(|tx| {
+        let mut receipt = receipt(&o.sale.payment_hash, tx)?;
+        if receipt.order_id != o.id {
+            return Err("Receipt belongs to another order.");
+        }
+        receipt.observe(proof)?;
+        let updated = reconcile(&receipt, tx)?;
+        set_in("receipts", &receipt, Some(tx))?;
+        Ok(updated.owner())
+    })
+}
+
 pub fn record_payment(event: Value) -> Result {
     let Some(proof) = Proof::event(&event)? else {
         return Ok(json!({"matched":false}));
